@@ -53,6 +53,17 @@ pub fn build(b: *std.Build) void {
         test_step.dependOn(&run_module_tests.step);
     }
 
+    const csp_test_mod = b.createModule(.{
+        .root_source_file = b.path("lib/csp/test.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const csp_tests = b.addTest(.{
+        .root_module = csp_test_mod,
+    });
+    const run_csp_tests = b.addRunArtifact(csp_tests);
+    test_step.dependOn(&run_csp_tests.step);
+
     inline for (apps) |app| {
         const app_module = b.createModule(.{
             .root_source_file = b.path(app[1]),
