@@ -1,0 +1,60 @@
+//! UE L2-L1 interface adapter skeleton.
+//!
+//! Owns the O5G `UE_L2_L1I_UL_Task` and `UE_L2_L1I_DL_Task` threads.
+
+const common = @import("common");
+const lifecycle = common.lifecycle;
+const fapi = common.fapi;
+
+/// UE L2-side FAPI adapter.
+pub const L1Interface = struct {
+    lifecycle: lifecycle.Lifecycle = .{},
+    ul_worker: common.thread.Worker,
+    dl_worker: common.thread.Worker,
+    last_slot_indication: ?fapi.SlotIndication = null,
+
+    /// Initializes the UE L1 interface.
+    pub fn init() lifecycle.Error!L1Interface {
+        var self = L1Interface{
+            .ul_worker = common.thread.Worker.init("UE_L2_L1I_UL_Task"),
+            .dl_worker = common.thread.Worker.init("UE_L2_L1I_DL_Task"),
+        };
+        try self.lifecycle.initialize();
+        return self;
+    }
+
+    /// Stops interface tasks and releases the UE L1 interface.
+    pub fn deinit(self: *L1Interface) void {
+        self.dl_worker.deinit();
+        self.ul_worker.deinit();
+        self.lifecycle.deinitialize();
+        self.last_slot_indication = null;
+    }
+
+    /// Starts the uplink and downlink L1 interface task threads.
+    pub fn start(self: *L1Interface) lifecycle.Error!void {
+        try self.lifecycle.start();
+        errdefer self.lifecycle.stop() catch {};
+        try self.ul_worker.start();
+        errdefer self.ul_worker.stop();
+        try self.dl_worker.start();
+    }
+
+    /// Stops and joins the L1 interface task threads.
+    pub fn stop(self: *L1Interface) lifecycle.Error!void {
+        self.dl_worker.stop();
+        self.ul_worker.stop();
+        try self.lifecycle.stop();
+    }
+
+    /// Returns true when the interface is running.
+    pub fn isRunning(self: *const L1Interface) bool {
+        return self.lifecycle.isRunning();
+    }
+
+    /// Consumes a FAPI slot indication from L1.
+    pub fn onSlotIndication(self: *L1Interface, indication: fapi.SlotIndication) lifecycle.Error!void {
+        if (!self.isRunning()) return error.NotStarted;
+        self.last_slot_indication = indication;
+    }
+};
