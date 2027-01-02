@@ -78,6 +78,17 @@ pub const Ue = struct {
     }
 };
 
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    var ue_app = try Ue.init(allocator, .{});
+    defer ue_app.deinit();
+
+    try ue_app.start();
+    defer ue_app.stop() catch {};
+
+    std.debug.print("OpenAirCore UE app ready (L1/L2/L3/NAS)\n", .{});
+}
+
 test "ue initializes and runs all protocol layers with real threads" {
     var ue = try Ue.init(std.testing.allocator, .{});
     defer ue.deinit();

@@ -38,9 +38,9 @@ pub fn build(b: *std.Build) void {
     });
 
     const apps = .{
-        .{ "cn", "src/o_cn/app/main.zig", cn_mod },
-        .{ "ran", "src/o_ran/app/main.zig", ran_mod },
-        .{ "ue", "src/o_ue/app/main.zig", ue_mod },
+        .{ "cn", "src/o_cn/cn.zig" },
+        .{ "ran", "src/o_ran/ran.zig" },
+        .{ "ue", "src/o_ue/ue.zig" },
     };
 
     const test_step = b.step("test", "Run tests");
@@ -70,7 +70,7 @@ pub fn build(b: *std.Build) void {
             .target = target,
             .optimize = optimize,
             .imports = &.{
-                .{ .name = app[0], .module = app[2] },
+                .{ .name = "common", .module = common_mod },
             },
         });
         const exe = b.addExecutable(.{

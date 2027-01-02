@@ -1,6 +1,6 @@
 //! Core Network (CN) subsystem entry module.
 //!
-//! Mirrors the O5G `o5gcn` layout (app, AMF, SMF, UPF) while using Zig modules
+//! Mirrors the O5G `o5gcn` layout (AMF, SMF, UPF) while using Zig modules
 //! and explicit lifecycle ownership.
 
 const std = @import("std");
@@ -69,6 +69,17 @@ pub const Cn = struct {
         return self.lifecycle.isRunning();
     }
 };
+
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    var core = try Cn.init(allocator, .{});
+    defer core.deinit();
+
+    try core.start();
+    defer core.stop() catch {};
+
+    std.debug.print("OpenAirCore CN app ready (AMF/SMF/UPF)\n", .{});
+}
 
 test "cn manages amf/smf/upf lifecycle and real task threads" {
     var core = try Cn.init(std.testing.allocator, .{});

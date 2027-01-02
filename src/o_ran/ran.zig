@@ -73,6 +73,17 @@ pub const Ran = struct {
     }
 };
 
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    var ran_app = try Ran.init(allocator, .{});
+    defer ran_app.deinit();
+
+    try ran_app.start();
+    defer ran_app.stop() catch {};
+
+    std.debug.print("OpenAirCore RAN app ready (L1/L2/L3)\n", .{});
+}
+
 test "ran initializes and runs all protocol layers with real threads" {
     var ran = try Ran.init(std.testing.allocator, .{});
     defer ran.deinit();

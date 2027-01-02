@@ -18,23 +18,20 @@ src/
 │   ├── cn.zig              # CN 顶层上下文
 │   ├── amf/mod.zig         # AMF
 │   ├── smf/mod.zig         # SMF
-│   ├── upf/mod.zig         # UPF
-│   └── app/main.zig
+│   └── upf/mod.zig         # UPF
 ├── o_ran/                  # 基站（对应 o5gran）
 │   ├── ran.zig             # RAN 顶层上下文
 │   ├── l1/                 # DL/UL 下行与上行处理框架
 │   ├── l2/                 # SDAP/PDCP/RLC/MAC/调度器/L1/L3 接口
 │   ├── l3/                 # NBM/CellM/UEM/消息构建器
-│   ├── lcore/              # RAN 内部消息类型
-│   └── app/main.zig
+│   └── lcore/              # RAN 内部消息类型
 └── o_ue/                   # 终端（对应 o5gue）
     ├── ue.zig              # UE 顶层上下文
     ├── l1/                 # DL/UL 下行与上行处理框架
     ├── l2/                 # L1/L3 接口适配
     ├── l3/                 # UE 管理
     ├── nas/                # NAS
-    ├── lcore/              # UE 内部消息类型
-    └── app/main.zig
+    └── lcore/              # UE 内部消息类型
 ```
 
 ## 设计约定
