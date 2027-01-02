@@ -6,9 +6,9 @@
 
 - `build.zig`：构建脚本，定义 `cn`/`ran`/`ue` 可执行文件、运行步骤和测试步骤。
 - `build.zig.zon`：Zig 包元数据和依赖配置。
-- `src/cn/app/main.zig`：核心网应用入口。
-- `src/ran/app/main.zig`：基站应用入口。
-- `src/ue/app/main.zig`：终端应用入口。
+- `src/o_cn/app/main.zig`：核心网应用入口。
+- `src/o_ran/app/main.zig`：基站应用入口。
+- `src/o_ue/app/main.zig`：终端应用入口。
 
 ### 子系统与语言边界
 
@@ -37,7 +37,7 @@ zig build test     # 运行全部测试
 - 遵循现有 Zig 代码风格，保持格式清晰，使用有意义的命名。
 - 公共函数和类型应添加文档注释。
 - 新增功能应同时添加测试；修改行为后应更新相关测试。
-- 可复用的逻辑放在对应子系统的模块中；各子系统应用入口分别位于 `src/cn/app/main.zig`、`src/ran/app/main.zig`、`src/ue/app/main.zig`。
+- 可复用的逻辑放在对应子系统的模块中；各子系统应用入口分别位于 `src/o_cn/app/main.zig`、`src/o_ran/app/main.zig`、`src/o_ue/app/main.zig`。
 - 不要提交 `.zig-cache/` 或 `zig-out/` 生成目录。
 
 ## 提交前检查

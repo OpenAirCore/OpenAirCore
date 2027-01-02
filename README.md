@@ -6,7 +6,7 @@ OpenAirCore 是一个使用 Zig 0.17.1 组织的 5G 核心网、基站和终端�
 
 ```text
 src/
-├── common/                 # 跨子系统共享基础模块
+├── shared/                 # 跨子系统共享基础模块
 │   ├── lifecycle.zig       # 统一 init/start/stop/deinit 生命周期
 │   ├── component.zig       # 轻量生命周期组件模板
 │   ├── message.zig         # 泛型 FIFO 消息队列
@@ -14,20 +14,20 @@ src/
 │   ├── types.zig           # PLMN、SFN/Slot、IPv4、ID 等基础类型
 │   ├── fapi.zig            # SCF 5G FAPI 消息类型骨架
 │   └── mod.zig
-├── cn/                     # 核心网（对应 o5gcn）
+├── o_cn/                   # 核心网（对应 o5gcn）
 │   ├── cn.zig              # CN 顶层上下文
 │   ├── amf/mod.zig         # AMF
 │   ├── smf/mod.zig         # SMF
 │   ├── upf/mod.zig         # UPF
 │   └── app/main.zig
-├── ran/                    # 基站（对应 o5gran）
+├── o_ran/                  # 基站（对应 o5gran）
 │   ├── ran.zig             # RAN 顶层上下文
 │   ├── l1/                 # DL/UL 下行与上行处理框架
 │   ├── l2/                 # SDAP/PDCP/RLC/MAC/调度器/L1/L3 接口
 │   ├── l3/                 # NBM/CellM/UEM/消息构建器
 │   ├── lcore/              # RAN 内部消息类型
 │   └── app/main.zig
-└── ue/                     # 终端（对应 o5gue）
+└── o_ue/                   # 终端（对应 o5gue）
     ├── ue.zig              # UE 顶层上下文
     ├── l1/                 # DL/UL 下行与上行处理框架
     ├── l2/                 # L1/L3 接口适配

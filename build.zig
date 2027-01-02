@@ -5,13 +5,13 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const common_mod = b.addModule("common", .{
-        .root_source_file = b.path("src/common/mod.zig"),
+        .root_source_file = b.path("src/shared/mod.zig"),
         .target = target,
         .optimize = optimize,
     });
 
     const cn_mod = b.addModule("cn", .{
-        .root_source_file = b.path("src/cn/cn.zig"),
+        .root_source_file = b.path("src/o_cn/cn.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
@@ -20,7 +20,7 @@ pub fn build(b: *std.Build) void {
     });
 
     const ran_mod = b.addModule("ran", .{
-        .root_source_file = b.path("src/ran/ran.zig"),
+        .root_source_file = b.path("src/o_ran/ran.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
@@ -29,7 +29,7 @@ pub fn build(b: *std.Build) void {
     });
 
     const ue_mod = b.addModule("ue", .{
-        .root_source_file = b.path("src/ue/ue.zig"),
+        .root_source_file = b.path("src/o_ue/ue.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
@@ -38,9 +38,9 @@ pub fn build(b: *std.Build) void {
     });
 
     const apps = .{
-        .{ "cn", "src/cn/app/main.zig", cn_mod },
-        .{ "ran", "src/ran/app/main.zig", ran_mod },
-        .{ "ue", "src/ue/app/main.zig", ue_mod },
+        .{ "cn", "src/o_cn/app/main.zig", cn_mod },
+        .{ "ran", "src/o_ran/app/main.zig", ran_mod },
+        .{ "ue", "src/o_ue/app/main.zig", ue_mod },
     };
 
     const test_step = b.step("test", "Run tests");
