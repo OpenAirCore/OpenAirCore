@@ -4,8 +4,8 @@
 //! SDAP, PDCP, RLC, MAC, scheduler and the L1/L3 interface adapters. The
 //! O5G `fs_0` high/low uplink/downlink task threads are owned here.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 pub const l1_intf = @import("l1_intf.zig");
 pub const l3_intf = @import("l3_intf.zig");
@@ -26,13 +26,13 @@ pub const L2 = struct {
     mac_instance: mac.Mac,
     scheduler_instance: scheduler.Scheduler,
     /// O5G `RAN_L2_FS_0_UL_HI_Task`: SDAP/PDCP uplink processing.
-    ul_hi_worker: common.thread.Worker,
+    ul_hi_worker: shared.thread.Worker,
     /// O5G `RAN_L2_FS_0_DL_HI_Task`: SDAP/PDCP downlink processing.
-    dl_hi_worker: common.thread.Worker,
+    dl_hi_worker: shared.thread.Worker,
     /// O5G `RAN_L2_FS_0_UL_LO_Task`: RLC/MAC uplink processing.
-    ul_lo_worker: common.thread.Worker,
+    ul_lo_worker: shared.thread.Worker,
     /// O5G `RAN_L2_FS_0_DL_LO_Task`: RLC/MAC downlink processing.
-    dl_lo_worker: common.thread.Worker,
+    dl_lo_worker: shared.thread.Worker,
 
     /// Initializes all L2 sublayers and task workers.
     pub fn init() lifecycle.Error!L2 {
@@ -44,10 +44,10 @@ pub const L2 = struct {
             .rlc_instance = try rlc.Rlc.init(),
             .mac_instance = try mac.Mac.init(),
             .scheduler_instance = try scheduler.Scheduler.init(),
-            .ul_hi_worker = common.thread.Worker.init("RAN_L2_FS_0_UL_HI_Task"),
-            .dl_hi_worker = common.thread.Worker.init("RAN_L2_FS_0_DL_HI_Task"),
-            .ul_lo_worker = common.thread.Worker.init("RAN_L2_FS_0_UL_LO_Task"),
-            .dl_lo_worker = common.thread.Worker.init("RAN_L2_FS_0_DL_LO_Task"),
+            .ul_hi_worker = shared.thread.Worker.init("RAN_L2_FS_0_UL_HI_Task"),
+            .dl_hi_worker = shared.thread.Worker.init("RAN_L2_FS_0_DL_HI_Task"),
+            .ul_lo_worker = shared.thread.Worker.init("RAN_L2_FS_0_UL_LO_Task"),
+            .dl_lo_worker = shared.thread.Worker.init("RAN_L2_FS_0_DL_LO_Task"),
         };
         try self.lifecycle.initialize();
         return self;

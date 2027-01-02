@@ -1,7 +1,7 @@
 //! UE Layer 2 skeleton (L1/L3 interface adapters and UL/DL tasks).
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 pub const l1_intf = @import("l1_intf.zig");
 pub const l3_intf = @import("l3_intf.zig");
@@ -12,17 +12,17 @@ pub const L2 = struct {
     l1_interface: l1_intf.L1Interface,
     l3_interface: l3_intf.L3Interface,
     /// O5G `UE_L2_UL_Task`: SDAP/PDCP/RLC/MAC uplink processing.
-    ul_worker: common.thread.Worker,
+    ul_worker: shared.thread.Worker,
     /// O5G `UE_L2_DL_Task`: SDAP/PDCP/RLC/MAC downlink processing.
-    dl_worker: common.thread.Worker,
+    dl_worker: shared.thread.Worker,
 
     /// Initializes UE L2 interfaces and task workers.
     pub fn init() lifecycle.Error!L2 {
         var self = L2{
             .l1_interface = try l1_intf.L1Interface.init(),
             .l3_interface = try l3_intf.L3Interface.init(),
-            .ul_worker = common.thread.Worker.init("UE_L2_UL_Task"),
-            .dl_worker = common.thread.Worker.init("UE_L2_DL_Task"),
+            .ul_worker = shared.thread.Worker.init("UE_L2_UL_Task"),
+            .dl_worker = shared.thread.Worker.init("UE_L2_DL_Task"),
         };
         try self.lifecycle.initialize();
         return self;

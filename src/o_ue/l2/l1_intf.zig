@@ -2,22 +2,22 @@
 //!
 //! Owns the O5G `UE_L2_L1I_UL_Task` and `UE_L2_L1I_DL_Task` threads.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
-const fapi = common.fapi;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
+const fapi = shared.fapi;
 
 /// UE L2-side FAPI adapter.
 pub const L1Interface = struct {
     lifecycle: lifecycle.Lifecycle = .{},
-    ul_worker: common.thread.Worker,
-    dl_worker: common.thread.Worker,
+    ul_worker: shared.thread.Worker,
+    dl_worker: shared.thread.Worker,
     last_slot_indication: ?fapi.SlotIndication = null,
 
     /// Initializes the UE L1 interface.
     pub fn init() lifecycle.Error!L1Interface {
         var self = L1Interface{
-            .ul_worker = common.thread.Worker.init("UE_L2_L1I_UL_Task"),
-            .dl_worker = common.thread.Worker.init("UE_L2_L1I_DL_Task"),
+            .ul_worker = shared.thread.Worker.init("UE_L2_L1I_UL_Task"),
+            .dl_worker = shared.thread.Worker.init("UE_L2_L1I_DL_Task"),
         };
         try self.lifecycle.initialize();
         return self;

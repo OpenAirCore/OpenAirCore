@@ -1,6 +1,6 @@
 //! RAN Layer 2 RLC sublayer skeleton.
 
-const common = @import("common");
+const shared = @import("shared");
 
 /// Radio Link Control sublayer.
-pub const Rlc = common.component.Component("RAN.L2.RLC");
+pub const Rlc = shared.component.Component("RAN.L2.RLC");

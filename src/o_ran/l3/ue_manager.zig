@@ -2,8 +2,8 @@
 //!
 //! Corresponds to O5G `uem`: tracks RRC-connected UEs for a cell.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// UE manager state.
 pub const UeManager = struct {

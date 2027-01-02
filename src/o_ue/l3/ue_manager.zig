@@ -2,8 +2,8 @@
 //!
 //! Corresponds to O5G `o5gue/l3/src/uem`.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// UE L3 state.
 pub const UeManager = struct {

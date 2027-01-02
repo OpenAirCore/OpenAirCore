@@ -2,17 +2,17 @@
 //!
 //! Corresponds to O5G `nbm`: owns per-NodeB state and the NGAP setup state.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// NodeB manager state.
 pub const NodeBManager = struct {
     lifecycle: lifecycle.Lifecycle = .{},
-    node_id: common.types.NodeId = 1,
+    node_id: shared.types.NodeId = 1,
     ng_setup_done: bool = false,
 
     /// Initializes the NodeB manager.
-    pub fn init(node_id: common.types.NodeId) lifecycle.Error!NodeBManager {
+    pub fn init(node_id: shared.types.NodeId) lifecycle.Error!NodeBManager {
         var self = NodeBManager{ .node_id = node_id };
         try self.lifecycle.initialize();
         return self;

@@ -24,23 +24,23 @@ src/
 │   ├── l1/                 # DL/UL 下行与上行处理框架
 │   ├── l2/                 # SDAP/PDCP/RLC/MAC/调度器/L1/L3 接口
 │   ├── l3/                 # NBM/CellM/UEM/消息构建器
-│   └── lcore/              # RAN 内部消息类型
+│   └── shared/             # RAN 内部消息类型
 └── o_ue/                   # 终端（对应 o5gue）
     ├── ue.zig              # UE 顶层上下文
     ├── l1/                 # DL/UL 下行与上行处理框架
     ├── l2/                 # L1/L3 接口适配
     ├── l3/                 # UE 管理
     ├── nas/                # NAS
-    └── lcore/              # UE 内部消息类型
+    └── shared/             # UE 内部消息类型
 ```
 
 ## 设计约定
 
 - 每个子系统由顶层上下文（`Cn` / `Ran` / `Ue`）显式拥有全部子组件，不使用 C 风格全局变量。
-- 组件统一使用 `common.lifecycle.Lifecycle` 管理 `init -> start -> stop -> deinit` 状态迁移。
-- 线程统一由 `common.thread.Worker` 管理：使用 `std.Thread.spawn` 创建真实 OS 线程，通过原子停止标志退出并 `join()`；组件可在停止后重新启动线程。`deinit()` 会兜底停止并 join 正在运行的线程。
-- 层间消息使用 `common.message.Queue(T)` 或 `lcore/messages.zig` 中的类型化消息定义。
-- L2/L1 接口以 `common.fapi` 作为共享 FAPI 类型入口。
+- 组件统一使用 `shared.lifecycle.Lifecycle` 管理 `init -> start -> stop -> deinit` 状态迁移。
+- 线程统一由 `shared.thread.Worker` 管理：使用 `std.Thread.spawn` 创建真实 OS 线程，通过原子停止标志退出并 `join()`；组件可在停止后重新启动线程。`deinit()` 会兜底停止并 join 正在运行的线程。
+- 层间消息使用 `shared.message.Queue(T)` 或各子系统 `shared/messages.zig` 中的类型化消息定义。
+- L2/L1 接口以 `shared.fapi` 作为共享 FAPI 类型入口。
 - 可复用逻辑放在对应文件并通过 `test` 块验证；测试与实现位于同一源文件中。
 
 ## 线程映射
@@ -64,7 +64,7 @@ zig build              # 编译 cn / ran / ue
 zig build run-cn       # 运行 CN
 zig build run-ran      # 运行 RAN
 zig build run-ue       # 运行 UE
-zig build test         # 运行 common/cn/ran/ue 模块测试
+zig build test         # 运行 shared/cn/ran/ue 模块测试
 ```
 
 当前框架为 Zig 初始骨架：协议算法和外部接口（NGAP/NG-U、F1/FAPI、RRC/NAS、射频/网络 I/O 等）后续在对应模块内实现。

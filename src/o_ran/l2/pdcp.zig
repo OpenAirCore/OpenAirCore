@@ -1,6 +1,6 @@
 //! RAN Layer 2 PDCP sublayer skeleton.
 
-const common = @import("common");
+const shared = @import("shared");
 
 /// Packet Data Convergence Protocol sublayer.
-pub const Pdcp = common.component.Component("RAN.L2.PDCP");
+pub const Pdcp = shared.component.Component("RAN.L2.PDCP");

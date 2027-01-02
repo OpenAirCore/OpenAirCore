@@ -4,31 +4,31 @@
 //! definitions, using Zig modules, explicit ownership and OS task threads.
 
 const std = @import("std");
-const common = @import("common");
+const shared = @import("shared");
 
 pub const l1 = @import("l1/mod.zig");
 pub const l2 = @import("l2/mod.zig");
 pub const l3 = @import("l3/mod.zig");
-pub const lcore = @import("lcore/mod.zig");
+pub const ran_shared = @import("shared/mod.zig");
 
 /// RAN configuration.
 pub const Config = struct {
-    node_id: common.types.NodeId = 1,
-    cell_id: common.types.CellId = 1,
-    plmn: common.types.PlmnId = .{ .mcc = .{ 0, 0, 1 }, .mnc = .{ 0, 1 } },
+    node_id: shared.types.NodeId = 1,
+    cell_id: shared.types.CellId = 1,
+    plmn: shared.types.PlmnId = .{ .mcc = .{ 0, 0, 1 }, .mnc = .{ 0, 1 } },
 };
 
 /// Top-level RAN application context.
 pub const Ran = struct {
     allocator: std.mem.Allocator,
     config: Config,
-    lifecycle: common.lifecycle.Lifecycle = .{},
+    lifecycle: shared.lifecycle.Lifecycle = .{},
     l1_instance: l1.L1,
     l2_instance: l2.L2,
     l3_instance: l3.L3,
 
     /// Initializes RAN and all protocol layers.
-    pub fn init(allocator: std.mem.Allocator, config: Config) common.lifecycle.Error!Ran {
+    pub fn init(allocator: std.mem.Allocator, config: Config) shared.lifecycle.Error!Ran {
         var self = Ran{
             .allocator = allocator,
             .config = config,
@@ -49,7 +49,7 @@ pub const Ran = struct {
     }
 
     /// Starts L3, L2 and L1 task threads in stack order.
-    pub fn start(self: *Ran) common.lifecycle.Error!void {
+    pub fn start(self: *Ran) shared.lifecycle.Error!void {
         try self.lifecycle.start();
         errdefer self.lifecycle.stop() catch {};
         try self.l3_instance.start();
@@ -60,7 +60,7 @@ pub const Ran = struct {
     }
 
     /// Stops and joins L1, L2 and L3 task threads in reverse order.
-    pub fn stop(self: *Ran) common.lifecycle.Error!void {
+    pub fn stop(self: *Ran) shared.lifecycle.Error!void {
         try self.l1_instance.stop();
         try self.l2_instance.stop();
         try self.l3_instance.stop();
@@ -95,7 +95,7 @@ test "ran initializes and runs all protocol layers with real threads" {
     try std.testing.expect(ran.l2_instance.isRunning());
     try std.testing.expect(ran.l3_instance.isRunning());
 
-    const workers = [_]*const common.thread.Worker{
+    const workers = [_]*const shared.thread.Worker{
         &ran.l1_instance.worker,
         &ran.l2_instance.l1_interface.ul_worker,
         &ran.l2_instance.l1_interface.dl_worker,
@@ -112,7 +112,7 @@ test "ran initializes and runs all protocol layers with real threads" {
         try std.testing.expect(worker.waitForTicks(2, 1000));
     }
 
-    var slot = common.types.SfnSlot{ .sfn = 0, .slot = 0 };
+    var slot = shared.types.SfnSlot{ .sfn = 0, .slot = 0 };
     try ran.l1_instance.onSlot(slot);
     slot.advance(20);
     try std.testing.expectEqual(@as(u32, 1), ran.l1_instance.dl_instance.processed_slots);
@@ -131,7 +131,7 @@ test "ran FAPI adapter keeps last slot indication" {
     try ran.start();
     defer ran.stop() catch {};
 
-    const indication = common.fapi.SlotIndication{ .sfn = 42, .slot = 7 };
+    const indication = shared.fapi.SlotIndication{ .sfn = 42, .slot = 7 };
     try ran.l2_instance.l1_interface.onSlotIndication(indication);
     const last = ran.l2_instance.l1_interface.last_slot_indication orelse unreachable;
     try std.testing.expectEqual(@as(u16, 42), last.sfn);

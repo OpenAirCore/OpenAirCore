@@ -1,19 +1,19 @@
 //! UE Non-Access Stratum (NAS) skeleton.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// UE NAS registration state.
 pub const Nas = struct {
     lifecycle: lifecycle.Lifecycle = .{},
     /// Background thread corresponding to the O5G UE NAS task context.
-    worker: common.thread.Worker,
+    worker: shared.thread.Worker,
     registered: bool = false,
 
     /// Initializes NAS.
     pub fn init() lifecycle.Error!Nas {
         var self = Nas{
-            .worker = common.thread.Worker.init("UE_NAS_Task"),
+            .worker = shared.thread.Worker.init("UE_NAS_Task"),
         };
         try self.lifecycle.initialize();
         return self;

@@ -1,7 +1,7 @@
 //! UE L1 downlink processing skeleton.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// UE downlink L1 state.
 pub const L1Dl = struct {
@@ -37,7 +37,7 @@ pub const L1Dl = struct {
     }
 
     /// Processes one downlink slot.
-    pub fn onSlot(self: *L1Dl, slot: common.types.SfnSlot) lifecycle.Error!void {
+    pub fn onSlot(self: *L1Dl, slot: shared.types.SfnSlot) lifecycle.Error!void {
         if (!self.isRunning()) return error.NotStarted;
         _ = slot;
         self.processed_slots +%= 1;

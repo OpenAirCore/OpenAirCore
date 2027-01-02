@@ -4,7 +4,7 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const common_mod = b.addModule("common", .{
+    const shared_mod = b.addModule("shared", .{
         .root_source_file = b.path("src/shared/mod.zig"),
         .target = target,
         .optimize = optimize,
@@ -15,7 +15,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            .{ .name = "common", .module = common_mod },
+            .{ .name = "shared", .module = shared_mod },
         },
     });
 
@@ -24,7 +24,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            .{ .name = "common", .module = common_mod },
+            .{ .name = "shared", .module = shared_mod },
         },
     });
 
@@ -33,7 +33,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            .{ .name = "common", .module = common_mod },
+            .{ .name = "shared", .module = shared_mod },
         },
     });
 
@@ -44,7 +44,7 @@ pub fn build(b: *std.Build) void {
     };
 
     const test_step = b.step("test", "Run tests");
-    const tested_modules = .{ common_mod, cn_mod, ran_mod, ue_mod };
+    const tested_modules = .{ shared_mod, cn_mod, ran_mod, ue_mod };
     inline for (tested_modules) |module| {
         const module_tests = b.addTest(.{
             .root_module = module,
@@ -70,7 +70,7 @@ pub fn build(b: *std.Build) void {
             .target = target,
             .optimize = optimize,
             .imports = &.{
-                .{ .name = "common", .module = common_mod },
+                .{ .name = "shared", .module = shared_mod },
             },
         });
         const exe = b.addExecutable(.{

@@ -3,20 +3,20 @@
 //! Owns the O5G `RAN_L2_FS_0_MSCH_SCH_Task` and
 //! `RAN_L2_FS_0_MSCH_ALG_Task` scheduling/algorithm threads.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// MAC scheduler component.
 pub const Scheduler = struct {
     lifecycle: lifecycle.Lifecycle = .{},
-    sched_worker: common.thread.Worker,
-    alg_worker: common.thread.Worker,
+    sched_worker: shared.thread.Worker,
+    alg_worker: shared.thread.Worker,
 
     /// Initializes the scheduler component.
     pub fn init() lifecycle.Error!Scheduler {
         var self = Scheduler{
-            .sched_worker = common.thread.Worker.init("RAN_L2_FS_0_MSCH_SCH_Task"),
-            .alg_worker = common.thread.Worker.init("RAN_L2_FS_0_MSCH_ALG_Task"),
+            .sched_worker = shared.thread.Worker.init("RAN_L2_FS_0_MSCH_SCH_Task"),
+            .alg_worker = shared.thread.Worker.init("RAN_L2_FS_0_MSCH_ALG_Task"),
         };
         try self.lifecycle.initialize();
         return self;

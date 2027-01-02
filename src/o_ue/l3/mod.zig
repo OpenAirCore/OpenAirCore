@@ -1,7 +1,7 @@
 //! UE Layer 3 skeleton.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 pub const ue_manager = @import("ue_manager.zig");
 
@@ -9,13 +9,13 @@ pub const ue_manager = @import("ue_manager.zig");
 pub const L3 = struct {
     lifecycle: lifecycle.Lifecycle = .{},
     /// Background thread corresponding to O5G `UE_L3_Task`.
-    worker: common.thread.Worker,
+    worker: shared.thread.Worker,
     ue_manager_instance: ue_manager.UeManager,
 
     /// Initializes UE L3.
     pub fn init() lifecycle.Error!L3 {
         var self = L3{
-            .worker = common.thread.Worker.init("UE_L3_Task"),
+            .worker = shared.thread.Worker.init("UE_L3_Task"),
             .ue_manager_instance = try ue_manager.UeManager.init(),
         };
         try self.lifecycle.initialize();

@@ -2,22 +2,22 @@
 
 const std = @import("std");
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
-const types = common.types;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
+const types = shared.types;
 
 /// AMF runtime state.
 pub const Amf = struct {
     lifecycle: lifecycle.Lifecycle = .{},
     /// Background thread corresponding to O5G `AMF_Task`.
-    worker: common.thread.Worker,
+    worker: shared.thread.Worker,
     plmn: types.PlmnId,
     ng_setup_done: bool = false,
 
     /// Initializes the AMF with the configured PLMN.
     pub fn init(plmn: types.PlmnId) lifecycle.Error!Amf {
         var self = Amf{
-            .worker = common.thread.Worker.init("AMF_Task"),
+            .worker = shared.thread.Worker.init("AMF_Task"),
             .plmn = plmn,
         };
         try self.lifecycle.initialize();

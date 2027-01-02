@@ -1,7 +1,7 @@
 //! RAN Layer 1 (PHY) skeleton.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 pub const dl = @import("dl.zig");
 pub const ul = @import("ul.zig");
@@ -10,14 +10,14 @@ pub const ul = @import("ul.zig");
 pub const L1 = struct {
     lifecycle: lifecycle.Lifecycle = .{},
     /// Background thread corresponding to O5G `RAN_L1_Task`.
-    worker: common.thread.Worker,
+    worker: shared.thread.Worker,
     dl_instance: dl.L1Dl,
     ul_instance: ul.L1Ul,
 
     /// Initializes L1 and its downlink/uplink parts.
     pub fn init() lifecycle.Error!L1 {
         var self = L1{
-            .worker = common.thread.Worker.init("RAN_L1_Task"),
+            .worker = shared.thread.Worker.init("RAN_L1_Task"),
             .dl_instance = try dl.L1Dl.init(),
             .ul_instance = try ul.L1Ul.init(),
         };
@@ -58,7 +58,7 @@ pub const L1 = struct {
     }
 
     /// Runs one slot through both downlink and uplink processing.
-    pub fn onSlot(self: *L1, slot: common.types.SfnSlot) lifecycle.Error!void {
+    pub fn onSlot(self: *L1, slot: shared.types.SfnSlot) lifecycle.Error!void {
         if (!self.isRunning()) return error.NotStarted;
         try self.dl_instance.onSlot(slot);
         try self.ul_instance.onSlot(slot);

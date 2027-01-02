@@ -4,31 +4,31 @@
 //! definitions, using Zig modules, explicit ownership and OS task threads.
 
 const std = @import("std");
-const common = @import("common");
+const shared = @import("shared");
 
 pub const l1 = @import("l1/mod.zig");
 pub const l2 = @import("l2/mod.zig");
 pub const l3 = @import("l3/mod.zig");
-pub const lcore = @import("lcore/mod.zig");
+pub const ue_shared = @import("shared/mod.zig");
 pub const nas = @import("nas/mod.zig");
 
 /// UE configuration.
 pub const Config = struct {
-    ue_id: common.types.UeId = 1,
+    ue_id: shared.types.UeId = 1,
 };
 
 /// Top-level UE application context.
 pub const Ue = struct {
     allocator: std.mem.Allocator,
     config: Config,
-    lifecycle: common.lifecycle.Lifecycle = .{},
+    lifecycle: shared.lifecycle.Lifecycle = .{},
     l1_instance: l1.L1,
     l2_instance: l2.L2,
     l3_instance: l3.L3,
     nas_instance: nas.Nas,
 
     /// Initializes the UE and all protocol layers.
-    pub fn init(allocator: std.mem.Allocator, config: Config) common.lifecycle.Error!Ue {
+    pub fn init(allocator: std.mem.Allocator, config: Config) shared.lifecycle.Error!Ue {
         var self = Ue{
             .allocator = allocator,
             .config = config,
@@ -51,7 +51,7 @@ pub const Ue = struct {
     }
 
     /// Starts UE layers and task threads in stack order.
-    pub fn start(self: *Ue) common.lifecycle.Error!void {
+    pub fn start(self: *Ue) shared.lifecycle.Error!void {
         try self.lifecycle.start();
         errdefer self.lifecycle.stop() catch {};
         try self.nas_instance.start();
@@ -64,7 +64,7 @@ pub const Ue = struct {
     }
 
     /// Stops and joins UE task threads in reverse stack order.
-    pub fn stop(self: *Ue) common.lifecycle.Error!void {
+    pub fn stop(self: *Ue) shared.lifecycle.Error!void {
         try self.l1_instance.stop();
         try self.l2_instance.stop();
         try self.l3_instance.stop();
@@ -101,7 +101,7 @@ test "ue initializes and runs all protocol layers with real threads" {
     try std.testing.expect(ue.l3_instance.isRunning());
     try std.testing.expect(ue.nas_instance.isRunning());
 
-    const workers = [_]*const common.thread.Worker{
+    const workers = [_]*const shared.thread.Worker{
         &ue.l1_instance.worker,
         &ue.l2_instance.ul_worker,
         &ue.l2_instance.dl_worker,
@@ -115,7 +115,7 @@ test "ue initializes and runs all protocol layers with real threads" {
         try std.testing.expect(worker.waitForTicks(2, 1000));
     }
 
-    const slot = common.types.SfnSlot{ .sfn = 1, .slot = 2 };
+    const slot = shared.types.SfnSlot{ .sfn = 1, .slot = 2 };
     try ue.l1_instance.onSlot(slot);
     try std.testing.expectEqual(@as(u32, 1), ue.l1_instance.dl_instance.processed_slots);
     try std.testing.expectEqual(@as(u32, 1), ue.l1_instance.ul_instance.processed_slots);
@@ -138,7 +138,7 @@ test "ue L2 FAPI adapter stores slot indication" {
     try ue.start();
     defer ue.stop() catch {};
 
-    const indication = common.fapi.SlotIndication{ .sfn = 3, .slot = 4 };
+    const indication = shared.fapi.SlotIndication{ .sfn = 3, .slot = 4 };
     try ue.l2_instance.l1_interface.onSlotIndication(indication);
     const last = ue.l2_instance.l1_interface.last_slot_indication orelse unreachable;
     try std.testing.expectEqual(@as(u16, 3), last.sfn);

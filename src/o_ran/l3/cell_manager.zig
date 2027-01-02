@@ -2,17 +2,17 @@
 //!
 //! Corresponds to O5G `cellm`: owns per-cell state and cell setup progression.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// Cell manager state.
 pub const CellManager = struct {
     lifecycle: lifecycle.Lifecycle = .{},
-    cell_id: common.types.CellId = 1,
+    cell_id: shared.types.CellId = 1,
     cell_setup_done: bool = false,
 
     /// Initializes the cell manager.
-    pub fn init(cell_id: common.types.CellId) lifecycle.Error!CellManager {
+    pub fn init(cell_id: shared.types.CellId) lifecycle.Error!CellManager {
         var self = CellManager{ .cell_id = cell_id };
         try self.lifecycle.initialize();
         return self;

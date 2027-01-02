@@ -2,20 +2,20 @@
 
 const std = @import("std");
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// UPF runtime state.
 pub const Upf = struct {
     lifecycle: lifecycle.Lifecycle = .{},
     /// Background thread corresponding to the O5G UPF task context.
-    worker: common.thread.Worker,
+    worker: shared.thread.Worker,
     active_bearers: u32 = 0,
 
     /// Initializes the UPF.
     pub fn init() lifecycle.Error!Upf {
         var self = Upf{
-            .worker = common.thread.Worker.init("UPF_Task"),
+            .worker = shared.thread.Worker.init("UPF_Task"),
         };
         try self.lifecycle.initialize();
         return self;

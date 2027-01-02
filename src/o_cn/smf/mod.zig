@@ -2,20 +2,20 @@
 
 const std = @import("std");
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// SMF runtime state.
 pub const Smf = struct {
     lifecycle: lifecycle.Lifecycle = .{},
     /// Background thread corresponding to the O5G SMF task context.
-    worker: common.thread.Worker,
+    worker: shared.thread.Worker,
     next_session_id: u32 = 1,
 
     /// Initializes the SMF.
     pub fn init() lifecycle.Error!Smf {
         var self = Smf{
-            .worker = common.thread.Worker.init("SMF_Task"),
+            .worker = shared.thread.Worker.init("SMF_Task"),
         };
         try self.lifecycle.initialize();
         return self;

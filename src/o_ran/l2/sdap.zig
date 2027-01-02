@@ -1,6 +1,6 @@
 //! RAN Layer 2 SDAP sublayer skeleton.
 
-const common = @import("common");
+const shared = @import("shared");
 
 /// Service Data Adaptation Protocol sublayer.
-pub const Sdap = common.component.Component("RAN.L2.SDAP");
+pub const Sdap = shared.component.Component("RAN.L2.SDAP");

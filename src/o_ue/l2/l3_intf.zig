@@ -2,18 +2,18 @@
 //!
 //! Owns the O5G `UE_L2_L3I_Task` thread.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// UE L2-side adapter for L3 configuration and control messages.
 pub const L3Interface = struct {
     lifecycle: lifecycle.Lifecycle = .{},
-    worker: common.thread.Worker,
+    worker: shared.thread.Worker,
 
     /// Initializes the UE L3 interface.
     pub fn init() lifecycle.Error!L3Interface {
         var self = L3Interface{
-            .worker = common.thread.Worker.init("UE_L2_L3I_Task"),
+            .worker = shared.thread.Worker.init("UE_L2_L3I_Task"),
         };
         try self.lifecycle.initialize();
         return self;

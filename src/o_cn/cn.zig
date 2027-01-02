@@ -4,7 +4,7 @@
 //! and explicit lifecycle ownership.
 
 const std = @import("std");
-const common = @import("common");
+const shared = @import("shared");
 
 pub const amf = @import("amf/mod.zig");
 pub const smf = @import("smf/mod.zig");
@@ -12,20 +12,20 @@ pub const upf = @import("upf/mod.zig");
 
 /// Core network configuration.
 pub const Config = struct {
-    plmn: common.types.PlmnId = .{ .mcc = .{ 0, 0, 1 }, .mnc = .{ 0, 1 } },
+    plmn: shared.types.PlmnId = .{ .mcc = .{ 0, 0, 1 }, .mnc = .{ 0, 1 } },
 };
 
 /// Top-level core network application context.
 pub const Cn = struct {
     allocator: std.mem.Allocator,
     config: Config,
-    lifecycle: common.lifecycle.Lifecycle = .{},
+    lifecycle: shared.lifecycle.Lifecycle = .{},
     amf_instance: amf.Amf,
     smf_instance: smf.Smf,
     upf_instance: upf.Upf,
 
     /// Initializes the CN and all of its network functions.
-    pub fn init(allocator: std.mem.Allocator, config: Config) common.lifecycle.Error!Cn {
+    pub fn init(allocator: std.mem.Allocator, config: Config) shared.lifecycle.Error!Cn {
         var self = Cn{
             .allocator = allocator,
             .config = config,
@@ -46,7 +46,7 @@ pub const Cn = struct {
     }
 
     /// Starts all CN network functions and their task threads.
-    pub fn start(self: *Cn) common.lifecycle.Error!void {
+    pub fn start(self: *Cn) shared.lifecycle.Error!void {
         try self.lifecycle.start();
         errdefer self.lifecycle.stop() catch {};
         try self.amf_instance.start();
@@ -57,7 +57,7 @@ pub const Cn = struct {
     }
 
     /// Stops and joins all CN task threads in reverse start order.
-    pub fn stop(self: *Cn) common.lifecycle.Error!void {
+    pub fn stop(self: *Cn) shared.lifecycle.Error!void {
         try self.upf_instance.stop();
         try self.smf_instance.stop();
         try self.amf_instance.stop();

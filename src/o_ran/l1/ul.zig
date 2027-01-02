@@ -1,7 +1,7 @@
 //! RAN L1 uplink processing skeleton.
 
-const common = @import("common");
-const lifecycle = common.lifecycle;
+const shared = @import("shared");
+const lifecycle = shared.lifecycle;
 
 /// Uplink slot processing state.
 pub const L1Ul = struct {
@@ -37,7 +37,7 @@ pub const L1Ul = struct {
     }
 
     /// Processes one uplink slot. Actual PHY processing is added later.
-    pub fn onSlot(self: *L1Ul, slot: common.types.SfnSlot) lifecycle.Error!void {
+    pub fn onSlot(self: *L1Ul, slot: shared.types.SfnSlot) lifecycle.Error!void {
         if (!self.isRunning()) return error.NotStarted;
         _ = slot;
         self.processed_slots +%= 1;
